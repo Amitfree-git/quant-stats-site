@@ -7,7 +7,8 @@ const courses=[
  {lesson:'l04',id:'covariance-pairing',date:'2026-10-14',answer:'pairing-answer',image:'covariance-pairing-20261014.png',width:1800,height:2280,bytes:353830,hash:'7af6469638be6d194fc023ff2cab540fb26afb565125cddbfc960d6b05da3e6f'},
  {lesson:'l03',id:'volatility-observation-windows',date:'2026-10-15',answer:'windows-answer',image:'volatility-windows-20261015.png',width:1600,height:1380,bytes:177569,hash:'e10d2249123002d26cd24ea584854d642619ac86c31fe468f85d6354fd528ff7'},
  {lesson:'l03',id:'squared-deviations-volatility',date:'2026-10-16',answer:'squared-answer',image:'squared-deviations-20261016.png',width:1600,height:1900,bytes:256759,hash:'01a76d0d58861cd2ce10d39f4eacd3144dc5b31dd5a45b4f0aa3ca6253be6611'},
- {lesson:'l23',id:'cross-sectional-pearson-ic',date:'2026-10-17',answer:'ic-daily-answer',image:'cross-sectional-pearson-ic-20261017.png',width:1800,height:2280,bytes:301756,hash:'5bbf3c8a9ff0fbc47ab58a4d4fd358ab8be91307fbd001eb051cd2acdd4c7995'}
+ {lesson:'l23',id:'cross-sectional-pearson-ic',date:'2026-10-17',answer:'ic-daily-answer',image:'cross-sectional-pearson-ic-20261017.png',width:1800,height:2280,bytes:301756,hash:'5bbf3c8a9ff0fbc47ab58a4d4fd358ab8be91307fbd001eb051cd2acdd4c7995'},
+ {lesson:'l24',id:'rank-ic-order',date:'2026-12-30',answer:'rank-ic-order-answer',image:'rank-ic-order-20261230.png',width:1440,height:1000,bytes:110312,hash:'355dc75f803a8decf22a1b8e4ad0bf7c88c8dc331b26795a7b4619be3452b012'}
 ];
 function data(){const box={window:{}};vm.runInNewContext(fs.readFileSync('assets/content.js','utf8'),box);return box.window.QS_CONTENT;}
 const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-12,`${actual} != ${expected}`);
@@ -65,4 +66,10 @@ test('new foundations are placed within their related topics',()=>{
 test('L23 example selects both factor and return columns from the same rows before cleaning',()=>{
  const l23=data().lessons.find(x=>x.id==='l23');
  assert.match(l23.html,/x = day\[\[factor_col, return_col\]\]\.replace\(\[np\.inf, -np\.inf\], np\.nan\)\.dropna\(\)/);assert.ok(!JSON.stringify(l23).includes('dayfactor_col'));
+});
+
+test('December 30 ranks preserve monotonic ordering but respond to a swapped pair',()=>{
+ const x=[1,2,3,4,5],r=[1,2,3,4,40];
+ assert.equal(stats(x,r).rho.toFixed(3),'0.753');close(stats(x,x).rho,1);
+ close(stats(x,[1,3,2,4,5]).rho,0.9);assert.equal(stats([1,1,1,1,1],r).rho,null);
 });
