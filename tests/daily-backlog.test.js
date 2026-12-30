@@ -73,3 +73,11 @@ test('December 30 ranks preserve monotonic ordering but respond to a swapped pai
  assert.equal(stats(x,r).rho.toFixed(3),'0.753');close(stats(x,x).rho,1);
  close(stats(x,[1,3,2,4,5]).rho,0.9);assert.equal(stats([1,1,1,1,1],r).rho,null);
 });
+test('L24 keeps literal single TeX command slashes and executable paired-column selection',()=>{
+ const l=data().lessons.find(x=>x.id==='l24'),h=l.html,bs=String.fromCharCode(92);
+ const sec=h.match(/<section class="cor-daily" aria-labelledby="rank-ic-order">[\s\S]*?<\/section>/)[0];
+ assert.ok(sec.includes('t'+bs+'to t+h'));assert.ok(!sec.includes(bs+bs+'to'));
+ assert.ok(sec.includes(bs+'sum_i'));assert.ok(!sec.includes(bs+bs+'sum_i'));
+ assert.ok(h.includes('{N}'+bs+'right)'));assert.ok(h.includes('day[[factor_col, return_col]].replace'));
+ assert.match(h,/严格递增变换不变/);
+});

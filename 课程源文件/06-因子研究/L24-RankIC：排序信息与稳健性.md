@@ -11,7 +11,7 @@
 <figure class="cor-figure"><a href="../../assets/images/rank-ic-order-20261230.png" target="_blank" rel="noopener"><img src="../../assets/images/rank-ic-order-20261230.png" width="1440" height="1000" loading="lazy" alt="五只虚构股票的分数为1、2、3、4、5，未来收益为1%、2%、3%、4%、40%。左图显示原始值相关约0.753；右图因子和收益名次从小到大均为1、2、3、4、5，Rank IC等于1。" /></a><figcaption>左图保留原始数值的幅度，右图比较排名；点击可查看原图。图中 1 表示最小，5 表示最大。</figcaption></figure>
 <h3 id="rank-ic-order-calculation">2. 先排名，再相关</h3>
 <p>将两列分别从小到大排名，保留股票配对。因子名次为 1、2、3、4、5，收益名次也为 1、2、3、4、5。再用 Pearson 相关系数衡量名次的关系，即 Spearman 秩相关：</p>
-<p>$$RankIC_t=Corr_i(Rank(F_{i,t}),Rank(R_{i,t\\to t+h}))$$</p>
+<p>$$RankIC_t=Corr_i(Rank(F_{i,t}),Rank(R_{i,t\to t+h}))$$</p>
 <p>两列完全一样且不是常数，所以 Rank IC = 1。不论 E 涨 5% 还是 40%，它都是最高名次，Rank IC 不变。</p>
 <h3 id="rank-ic-order-use">3. 如何在量化研究中使用</h3>
 <p>从 500 只股票中按因子分数选 20 只时，Rank IC 可以衡量全截面排序能力。正值表示高分股票随后倾向于有较高收益；负值表示相反；接近零表示没有明显的单调排序关系。Pearson IC 与 Rank IC 最好同时观察。秩相关对保持排序的严格递增变换不变，对严格递减变换会改变符号；并列值使用平均秩。若一列完全相同，相关系数无定义，不能填 0。</p>
@@ -21,7 +21,7 @@
 <details class="cor-answer" id="rank-ic-order-answer">
 <summary>展开答案与计算</summary>
 <p>因子名次为 1、2、3、4、5；收益名次为 1、3、2、4、5。两列均值为 3，偏差乘积和为 4+0+0+1+4=9；各自偏差平方和为 10，所以 Rank IC=9/10=0.9。它不是 90% 的收益率或胜率。</p>
-<p>没有并列名次时，也可用 $1-6\\sum_i d_i^2/[n(n^2-1)]$，其中 $d_i$ 是同一只股票两种名次之差，$n=5$。本例差的平方和为 2，结果为 0.9；有并列时直接用平均秩的 Pearson 相关。</p>
+<p>没有并列名次时，也可用 $1-6\sum_i d_i^2/[n(n^2-1)]$，其中 $d_i$ 是同一只股票两种名次之差，$n=5$。本例差的平方和为 2，结果为 0.9；有并列时直接用平均秩的 Pearson 相关。</p>
 </details>
 <p><strong>本课记忆点：</strong>Pearson IC 看数值的线性关系，Rank IC 看名次的单调关系。下一课再看多个日期的 IC 是否稳定。</p>
 </section>
