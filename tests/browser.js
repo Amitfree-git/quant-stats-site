@@ -392,7 +392,8 @@ const base = 'http://127.0.0.1:8766';
         {lesson:'l03',id:'volatility-observation-windows',answer:'windows-answer',width:1600,height:1380,result:/1\.58%/},
         {lesson:'l03',id:'squared-deviations-volatility',answer:'squared-answer',width:1600,height:1900,result:/2\.12%/},
         {lesson:'l23',id:'cross-sectional-pearson-ic',answer:'ic-daily-answer',width:1800,height:2280,result:/0\.742/},
-        {lesson:'l24',id:'rank-ic-order',answer:'rank-ic-order-answer',width:1440,height:1000,result:/0\.9/}
+        {lesson:'l24',id:'rank-ic-order',answer:'rank-ic-order-answer',width:1440,height:1000,result:/0\.9/},
+        {lesson:'l25',id:'icir-mean-stability',answer:'icir-mean-answer',width:1440,height:1000,result:/1\.73/}
       ];
       for(const course of backlogCourses){
         await page.goto(`${base}/#/lesson/${course.lesson}?section=${course.id}`);
