@@ -8,7 +8,8 @@ const courses=[
  {lesson:'l03',id:'volatility-observation-windows',date:'2026-10-15',answer:'windows-answer',image:'volatility-windows-20261015.png',width:1600,height:1380,bytes:177569,hash:'e10d2249123002d26cd24ea584854d642619ac86c31fe468f85d6354fd528ff7'},
  {lesson:'l03',id:'squared-deviations-volatility',date:'2026-10-16',answer:'squared-answer',image:'squared-deviations-20261016.png',width:1600,height:1900,bytes:256759,hash:'01a76d0d58861cd2ce10d39f4eacd3144dc5b31dd5a45b4f0aa3ca6253be6611'},
  {lesson:'l23',id:'cross-sectional-pearson-ic',date:'2026-10-17',answer:'ic-daily-answer',image:'cross-sectional-pearson-ic-20261017.png',width:1800,height:2280,bytes:301756,hash:'5bbf3c8a9ff0fbc47ab58a4d4fd358ab8be91307fbd001eb051cd2acdd4c7995'},
- {lesson:'l24',id:'rank-ic-order',date:'2026-12-30',answer:'rank-ic-order-answer',image:'rank-ic-order-20261230.png',width:1440,height:1000,bytes:110312,hash:'355dc75f803a8decf22a1b8e4ad0bf7c88c8dc331b26795a7b4619be3452b012'}
+ {lesson:'l24',id:'rank-ic-order',date:'2026-12-30',answer:'rank-ic-order-answer',image:'rank-ic-order-20261230.png',width:1440,height:1000,bytes:110312,hash:'355dc75f803a8decf22a1b8e4ad0bf7c88c8dc331b26795a7b4619be3452b012'},
+ {lesson:'l25',id:'icir-mean-stability',date:'2026-12-31',answer:'icir-mean-answer',image:'icir-stability-20261231.png',width:1440,height:1000,bytes:112231,hash:'464d98812914318c70fb2134d724cc21e98c9c83180abef61d063a26dbb7d8b3'}
 ];
 function data(){const box={window:{}};vm.runInNewContext(fs.readFileSync('assets/content.js','utf8'),box);return box.window.QS_CONTENT;}
 const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-12,`${actual} != ${expected}`);
@@ -80,4 +81,20 @@ test('L24 keeps literal single TeX command slashes and executable paired-column 
  assert.ok(sec.includes(bs+'sum_i'));assert.ok(!sec.includes(bs+bs+'sum_i'));
  assert.ok(h.includes('{N}'+bs+'right)'));assert.ok(h.includes('day[[factor_col, return_col]].replace'));
  assert.match(h,/严格递增变换不变/);
+});
+
+test('December 31 equal mean IC can have unequal sample dispersion and ICIR',()=>{
+ const sample=v=>{const m=v.reduce((a,b)=>a+b,0)/v.length;const sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1));return {m,sd,ir:sd>0?m/sd:null,positive:v.filter(x=>x>0).length/v.length};};
+ const a=sample([.02,.04,.04,.06]), b=sample([-.04,0,.08,.12]), c=sample([.02,.02,.06,.06]);
+ for(const x of [a,b,c])close(x.m,.04);
+ close(a.sd,Math.sqrt(.0008/3));close(b.sd,Math.sqrt(.016/3));close(c.sd,Math.sqrt(.0016/3));
+ assert.deepEqual([a.ir.toFixed(2),b.ir.toFixed(2),c.ir.toFixed(2)],['2.45','0.55','1.73']);
+ assert.deepEqual([a.positive,b.positive,c.positive],[1,.5,1]);assert.equal(sample([.04,.04,.04,.04]).ir,null);
+});
+test('L25 monthly and rolling TeX are intact and section targets stay unique',()=>{
+ const l=data().lessons.find(x=>x.id==='l25'),h=l.html,bs=String.fromCharCode(92);
+ assert.ok(h.includes(bs+'overline{IC}_{monthly}'));assert.ok(h.includes(bs+'sum_{j=0}'));assert.ok(h.includes(bs+'sum_{t=1}^{T}'));
+ assert.ok(!h.includes('<em>{monthly}'));assert.ok(!h.includes('<em>{t,L}'));
+ const ids=[...h.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size);
+ assert.ok(h.includes('s.mean() / sd if sd > 0 else np.nan'));assert.ok(h.includes('rolling_std.where(rolling_std > 0)'));
 });
