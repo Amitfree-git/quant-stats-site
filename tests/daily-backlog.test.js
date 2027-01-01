@@ -9,7 +9,8 @@ const courses=[
  {lesson:'l03',id:'squared-deviations-volatility',date:'2026-10-16',answer:'squared-answer',image:'squared-deviations-20261016.png',width:1600,height:1900,bytes:256759,hash:'01a76d0d58861cd2ce10d39f4eacd3144dc5b31dd5a45b4f0aa3ca6253be6611'},
  {lesson:'l23',id:'cross-sectional-pearson-ic',date:'2026-10-17',answer:'ic-daily-answer',image:'cross-sectional-pearson-ic-20261017.png',width:1800,height:2280,bytes:301756,hash:'5bbf3c8a9ff0fbc47ab58a4d4fd358ab8be91307fbd001eb051cd2acdd4c7995'},
  {lesson:'l24',id:'rank-ic-order',date:'2026-12-30',answer:'rank-ic-order-answer',image:'rank-ic-order-20261230.png',width:1440,height:1000,bytes:110312,hash:'355dc75f803a8decf22a1b8e4ad0bf7c88c8dc331b26795a7b4619be3452b012'},
- {lesson:'l25',id:'icir-mean-stability',date:'2026-12-31',answer:'icir-mean-answer',image:'icir-stability-20261231.png',width:1440,height:1000,bytes:112231,hash:'464d98812914318c70fb2134d724cc21e98c9c83180abef61d063a26dbb7d8b3'}
+ {lesson:'l25',id:'icir-mean-stability',date:'2026-12-31',answer:'icir-mean-answer',image:'icir-stability-20261231.png',width:1440,height:1000,bytes:112231,hash:'464d98812914318c70fb2134d724cc21e98c9c83180abef61d063a26dbb7d8b3'},
+ {lesson:'l26',id:'quantile-spread-monotonicity',date:'2027-01-01',answer:'quantile-monotonicity-answer',image:'factor-quantile-monotonicity-20270101.png',width:1440,height:1000,bytes:145353,hash:'1f13b2a7b50538166a9d9b3e89d17ecc89477abbf0d93c54fba43837675b15d4'}
 ];
 function data(){const box={window:{}};vm.runInNewContext(fs.readFileSync('assets/content.js','utf8'),box);return box.window.QS_CONTENT;}
 const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-12,`${actual} != ${expected}`);
@@ -97,4 +98,18 @@ test('L25 monthly and rolling TeX are intact and section targets stay unique',()
  assert.ok(!h.includes('<em>{monthly}'));assert.ok(!h.includes('<em>{t,L}'));
  const ids=[...h.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size);
  assert.ok(h.includes('s.mean() / sd if sd > 0 else np.nan'));assert.ok(h.includes('rolling_std.where(rolling_std > 0)'));
+});
+
+test('January 1 equal extreme-group spreads do not imply monotonicity or identify the Top20',()=>{
+ const a=[-1,-.5,0,.5,1],b=[-1,.6,1.2,-.4,1],c=[-1.5,-.5,0,.5,.8];
+ const spread=v=>v.at(-1)-v[0], monotone=v=>v.every((x,i)=>i===0||x>=v[i-1]);
+ close(spread(a),2);close(spread(b),2);close(spread(c),2.3);
+ assert.equal(monotone(a),true);assert.equal(monotone(b),false);assert.equal(monotone(c),true);
+ assert.equal(500/5,100);close(20/500,.04);
+ const h=data().lessons.find(x=>x.id==='l26').html;
+ const sec=h.match(/<section class="cor-daily" aria-labelledby="quantile-spread-monotonicity">[\s\S]*?<\/section>/)[0];
+ const bs=String.fromCharCode(92);assert.ok(sec.includes(bs+'sum_{i'+bs+'in Q_q}'));
+ assert.ok(!sec.includes(bs+bs+'sum'));assert.ok(sec.includes('2.3 个百分点'));
+ assert.ok(h.indexOf('id="section-2"')<h.indexOf('id="quantile-spread-monotonicity"'));
+ assert.ok(h.indexOf('id="quantile-spread-monotonicity"')<h.indexOf('id="section-3"'));
 });
