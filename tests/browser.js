@@ -394,7 +394,8 @@ const base = 'http://127.0.0.1:8766';
         {lesson:'l23',id:'cross-sectional-pearson-ic',answer:'ic-daily-answer',width:1800,height:2280,result:/0\.742/},
         {lesson:'l24',id:'rank-ic-order',answer:'rank-ic-order-answer',width:1440,height:1000,result:/0\.9/},
         {lesson:'l25',id:'icir-mean-stability',answer:'icir-mean-answer',width:1440,height:1000,result:/1\.73/},
-        {lesson:'l26',id:'quantile-spread-monotonicity',answer:'quantile-monotonicity-answer',width:1440,height:1000,result:/2\.3 个百分点/}
+        {lesson:'l26',id:'quantile-spread-monotonicity',answer:'quantile-monotonicity-answer',width:1440,height:1000,result:/2\.3 个百分点/},
+        {lesson:'l27',id:'ic-decay-turnover-cost',answer:'decay-turnover-answer',width:1440,height:1000,result:/4\.5 bp/}
       ];
       for(const course of backlogCourses){
         await page.goto(`${base}/#/lesson/${course.lesson}?section=${course.id}`);

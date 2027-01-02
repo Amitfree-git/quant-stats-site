@@ -10,7 +10,8 @@ const courses=[
  {lesson:'l23',id:'cross-sectional-pearson-ic',date:'2026-10-17',answer:'ic-daily-answer',image:'cross-sectional-pearson-ic-20261017.png',width:1800,height:2280,bytes:301756,hash:'5bbf3c8a9ff0fbc47ab58a4d4fd358ab8be91307fbd001eb051cd2acdd4c7995'},
  {lesson:'l24',id:'rank-ic-order',date:'2026-12-30',answer:'rank-ic-order-answer',image:'rank-ic-order-20261230.png',width:1440,height:1000,bytes:110312,hash:'355dc75f803a8decf22a1b8e4ad0bf7c88c8dc331b26795a7b4619be3452b012'},
  {lesson:'l25',id:'icir-mean-stability',date:'2026-12-31',answer:'icir-mean-answer',image:'icir-stability-20261231.png',width:1440,height:1000,bytes:112231,hash:'464d98812914318c70fb2134d724cc21e98c9c83180abef61d063a26dbb7d8b3'},
- {lesson:'l26',id:'quantile-spread-monotonicity',date:'2027-01-01',answer:'quantile-monotonicity-answer',image:'factor-quantile-monotonicity-20270101.png',width:1440,height:1000,bytes:145353,hash:'1f13b2a7b50538166a9d9b3e89d17ecc89477abbf0d93c54fba43837675b15d4'}
+ {lesson:'l26',id:'quantile-spread-monotonicity',date:'2027-01-01',answer:'quantile-monotonicity-answer',image:'factor-quantile-monotonicity-20270101.png',width:1440,height:1000,bytes:145353,hash:'1f13b2a7b50538166a9d9b3e89d17ecc89477abbf0d93c54fba43837675b15d4'},
+ {lesson:'l27',id:'ic-decay-turnover-cost',date:'2027-01-02',answer:'decay-turnover-answer',image:'ic-decay-turnover-cost-20270102.png',width:1440,height:1000,bytes:159325,hash:'8e9317da41897847e3210ab321bf65ba3001b6bd76bd48949af1414603fbc4e4'}
 ];
 function data(){const box={window:{}};vm.runInNewContext(fs.readFileSync('assets/content.js','utf8'),box);return box.window.QS_CONTENT;}
 const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-12,`${actual} != ${expected}`);
@@ -112,4 +113,18 @@ test('January 1 equal extreme-group spreads do not imply monotonicity or identif
  assert.ok(!sec.includes(bs+bs+'sum'));assert.ok(sec.includes('2.3 个百分点'));
  assert.ok(h.indexOf('id="section-2"')<h.indexOf('id="quantile-spread-monotonicity"'));
  assert.ok(h.indexOf('id="quantile-spread-monotonicity"')<h.indexOf('id="section-3"'));
+});
+
+test('January 2 cost uses actual two-sided traded notional, not half-sum turnover at a per-side rate',()=>{
+ const rebalance=(replaced,gross,bps)=>{const buy=replaced/20,sell=buy,turnover=(buy+sell)/2,notional=buy+sell,cost=bps*notional;return {turnover,notional,cost,net:gross-cost};};
+ const fast=rebalance(4,7,10),slow=rebalance(1,5,10);
+ for(const [x,t,n,c,r] of [[fast,.2,.4,4,3],[slow,.05,.1,1,4]]){close(x.turnover,t);close(x.notional,n);close(x.cost,c);close(x.net,r);}
+ close(rebalance(4,7,5).net,5);close(rebalance(1,5,5).net,4.5);
+ assert.ok(fast.net<slow.net);assert.ok(rebalance(4,7,5).net>rebalance(1,5,5).net);
+ const l=data().lessons.find(x=>x.id==='l27'),h=l.html,bs=String.fromCharCode(92);
+ const sec=h.match(/<section class="cor-daily" aria-labelledby="ic-decay-turnover-cost">[\s\S]*?<\/section>/)[0];
+ assert.ok(sec.includes('2c'+bs+'tau'));assert.ok(sec.includes('4.5 bp'));assert.ok(sec.includes(bs+'to t+d+h'));
+ assert.ok(h.includes('E(R^{net}_h)'));assert.ok(!h.includes('R^{net}<em>h'));assert.ok(h.includes('则应传入20 bp'));
+ assert.ok(h.indexOf('id="section-8"')<h.indexOf('id="ic-decay-turnover-cost"'));
+ assert.ok(h.indexOf('id="ic-decay-turnover-cost"')<h.indexOf('id="break-even-cost"'));
 });
